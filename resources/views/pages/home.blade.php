@@ -144,8 +144,8 @@
                         <article class="info-card education-card">
                             <div class="card-topline">
                                 @if($item->image || str_contains($item->subtitle ?? '', 'Bangladesh University'))
-                                    <div class="education-logo-wrap">
-                                        <img src="{{ asset($item->image ?: 'images/bangladesh-university-logo.png') }}" alt="{{ $item->subtitle }} logo" class="education-logo">
+                                    <div class="organization-logo-wrap">
+                                        <img src="{{ asset($item->image ?: 'images/bangladesh-university-logo.png') }}" alt="{{ $item->subtitle }} logo" class="organization-logo">
                                     </div>
                                 @else
                                     <div class="item-icon"><i class="bi bi-mortarboard"></i></div>
@@ -174,7 +174,13 @@
                     <div class="col-lg-6">
                         <article class="info-card experience-card">
                             <div class="card-topline">
-                                <div class="item-icon"><i class="bi bi-briefcase"></i></div>
+                                @if($item->image)
+                                    <div class="organization-logo-wrap">
+                                        <img src="{{ asset($item->image) }}" alt="{{ $item->subtitle }} logo" class="organization-logo">
+                                    </div>
+                                @else
+                                    <div class="item-icon"><i class="bi bi-briefcase"></i></div>
+                                @endif
                                 <small>{{ $item->meta['period'] ?? '' }}</small>
                             </div>
                             <span class="eyebrow">{{ $item->subtitle }}</span>

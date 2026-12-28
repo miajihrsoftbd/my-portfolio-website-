@@ -13,17 +13,23 @@
     $skillLogos = [
         'Laravel' => 'devicon-laravel-original colored',
         'PHP' => 'devicon-php-plain colored',
+        'HTML5' => 'devicon-html5-plain colored',
+        'CSS' => 'devicon-css3-plain colored',
+        'JavaScript' => 'devicon-javascript-plain colored',
         'C' => 'devicon-c-plain colored',
         'C++' => 'devicon-cplusplus-plain colored',
         'Java' => 'devicon-java-plain colored',
         'UI & UX' => 'bi bi-palette',
         'React.js' => 'devicon-react-original colored',
         'Next.js' => 'devicon-nextjs-plain',
+        'Bootstrap' => 'devicon-bootstrap-plain colored',
+        'MySQL' => 'devicon-mysql-original colored',
         'Tailwind CSS' => 'devicon-tailwindcss-original colored',
         'DaisyUI' => 'bi bi-ui-checks',
         'Adobe Photoshop' => 'devicon-photoshop-plain colored',
         'Adobe Illustrator' => 'devicon-illustrator-plain colored',
         'Filmora' => 'bi bi-camera-reels',
+        'CapCut' => 'bi bi-camera-reels',
         'Facebook Marketing' => 'devicon-facebook-plain colored',
         'Microsoft Office' => 'bi bi-file-earmark-richtext',
     ];
@@ -65,7 +71,9 @@
                     <span class="eyebrow">AVAILABLE FOR NEW OPPORTUNITIES</span>
                     <h1>{{ $profile?->title ?? 'Abu Bakar Miaji' }}</h1>
                     <h2>{{ $profile?->subtitle ?? 'Software Developer' }}</h2>
-                    <p>{{ $profile?->description ?? 'I build thoughtful digital products and modern web experiences that turn ideas into impact.' }}</p>
+                    @if($profile?->description)
+                        <p>{{ $profile->description }}</p>
+                    @endif
                     <div class="hero-actions">
                         <a href="#projects" class="btn btn-brand">Explore my work <i class="bi bi-arrow-up-right"></i></a>
                         <a href="#contact" class="btn btn-ghost">Let's connect</a>
@@ -88,7 +96,7 @@
     <section id="about" class="section-pad">
         <div class="container">
             <div class="section-head">
-                <h2>Professional <em>summary.</em></h2>
+                <h2>Professional <em>summary</em></h2>
             </div>
             <div class="row g-5 align-items-center">
                 <div class="col-lg-5">
@@ -369,7 +377,6 @@
                                 </div>
                                 <div class="project-links">
                                     @if($item->url)<a href="{{ $item->url }}" target="_blank" rel="noopener">Live project <i class="bi bi-arrow-up-right"></i></a>@endif
-                                    @if($item->secondary_url)<a href="{{ $item->secondary_url }}" target="_blank" rel="noopener">GitHub <i class="bi bi-github"></i></a>@endif
                                 </div>
                             </div>
                         </article>
@@ -381,30 +388,7 @@
         </div>
     </section>
 
-    <section id="communication" class="section-pad soft-section">
-        <div class="container">
-            <div class="section-head">
-                <h2>Clear, confident <em>communication.</em></h2>
-            </div>
-            <div class="row g-3">
-                @forelse($sections['communication'] as $item)
-                    <div class="col-md-6">
-                        <article class="communication-card">
-                            <i class="bi bi-chat-square-text"></i>
-                            <div>
-                                <h3>{{ $item->title }}</h3>
-                                <p>{{ $item->description }}</p>
-                            </div>
-                        </article>
-                    </div>
-                @empty
-                    <p class="empty-state">Add communication skills from the admin panel.</p>
-                @endforelse
-            </div>
-        </div>
-    </section>
-
-    <section id="interests" class="section-pad">
+    <section id="interests" class="section-pad interests-section">
         <div class="container">
             <div class="row g-5">
                 <div class="col-lg-7">

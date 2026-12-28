@@ -198,16 +198,73 @@
     <section id="training" class="section-pad">
         <div class="container">
             <div class="section-head">
-                <h2>Learning that <em>builds expertise.</em></h2>
+                <h2>TRAINING &amp; <em>CERTIFICATIONS</em></h2>
             </div>
             <div class="row g-3">
-                @forelse($sections['training'] as $item)
+                @forelse($sections['training']->sortByDesc(function ($item) {
+                    preg_match('/(\d{4})(?:[—–-](\d{4}))?\s*$/u', (string) $item->subtitle, $dateMatch);
+
+                    return isset($dateMatch[1]) ? (int) $dateMatch[1] : 0;
+                })->values() as $item)
+                    @php
+                        $trainingSubtitle = trim((string) $item->subtitle);
+                        $trainingDate = '';
+                        $trainingProvider = '';
+                        $trainingBatch = '';
+
+                        if (preg_match('/(?:^|\s)[—–]\s*(\d{4}(?:[—–-]\d{4})?)\s*$/u', $trainingSubtitle, $dateMatch)) {
+                            $trainingDate = $dateMatch[1];
+                            $trainingSubtitle = trim(preg_replace('/\s*[—–]\s*\d{4}(?:[—–-]\d{4})?\s*$/u', '', $trainingSubtitle));
+                        } elseif (preg_match('/^\d{4}(?:[—–-]\d{4})?$/u', $trainingSubtitle, $dateMatch)) {
+                            $trainingDate = $dateMatch[0];
+                            $trainingSubtitle = '';
+                        }
+
+                        if (preg_match('/^(.*?)(?:\s+[—–]\s*)?(Batch\s+\d+)\s*$/iu', $trainingSubtitle, $batchMatch)) {
+                            $trainingProvider = trim(preg_replace('/\s+[—–]\s*$/u', '', $batchMatch[1]));
+                            $trainingBatch = $batchMatch[2];
+                            $trainingSubtitle = '';
+                        }
+                    @endphp
                     <div class="col-md-6 col-lg-3">
-                        <article class="compact-card">
-                            <i class="bi bi-award"></i>
-                            <span class="eyebrow">{{ $item->subtitle }}</span>
-                            <h3>{{ $item->title }}</h3>
-                            <p>{{ $item->description }}</p>
+                        <article class="compact-card training-card">
+                            <div class="training-card-topline">
+                                @if($trainingDate)
+                                    <small>{{ $trainingDate }}</small>
+                                @endif
+                            </div>
+                            @if($item->image)
+                                <div class="training-certificate">
+                                    <button type="button" class="training-certificate-button" data-bs-toggle="modal" data-bs-target="#certificateModal{{ $item->id }}" aria-label="View {{ $item->title }} certificate">
+                                        <img src="{{ asset($item->image) }}" alt="{{ $item->title }} certificate">
+                                    </button>
+                                </div>
+                                <div class="modal fade certificate-modal" id="certificateModal{{ $item->id }}" tabindex="-1" aria-label="{{ $item->title }} certificate" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered modal-xl">
+                                        <div class="modal-content">
+                                            <button type="button" class="btn-close certificate-modal-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            <div class="certificate-modal-body">
+                                                <img src="{{ asset($item->image) }}" alt="{{ $item->title }} certificate">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            @else
+                                <div class="training-certificate training-certificate-placeholder">
+                                    <i class="bi bi-award"></i>
+                                </div>
+                            @endif
+                            <div class="training-card-heading">
+                                <h3>{{ $item->title }}</h3>
+                                @if($trainingProvider)
+                                    <span class="eyebrow">{{ $trainingProvider }}</span>
+                                @elseif($trainingSubtitle)
+                                    <span class="eyebrow">{{ $trainingSubtitle }}</span>
+                                @endif
+                                @if($trainingBatch)
+                                    <span class="training-batch">{{ $trainingBatch }}</span>
+                                @endif
+                            </div>
                         </article>
                     </div>
                 @empty
@@ -220,16 +277,64 @@
     <section id="volunteer" class="section-pad soft-section">
         <div class="container">
             <div class="section-head">
-                <h2>Giving back <em>through action.</em></h2>
+                <h2>VOLUNTEER &amp; <em>COMMUNITY CONTRIBUTIONS</em></h2>
             </div>
             <div class="row g-3">
-                @forelse($sections['volunteer'] as $item)
+                @forelse($sections['volunteer']->sortByDesc(function ($item) {
+                    preg_match('/((?:19|20)\d{2}(?:[–—-](?:19|20)\d{2})?)\s*$/u', (string) $item->subtitle, $dateMatch);
+
+                    if (! isset($dateMatch[1])) {
+                        return 0;
+                    }
+
+                    preg_match('/((?:19|20)\d{2})/u', $dateMatch[1], $startYear);
+
+                    return isset($startYear[1]) ? (int) $startYear[1] : 0;
+                })->values() as $item)
+                    @php
+                        $volunteerSubtitle = trim((string) $item->subtitle);
+                        $volunteerDate = '';
+                        $volunteerLocation = $volunteerSubtitle;
+
+                        if (preg_match('/(?:[·—–]\s*)?((?:19|20)\d{2}(?:[–—-](?:19|20)\d{2})?)\s*$/u', $volunteerSubtitle, $dateMatch)) {
+                            $volunteerDate = $dateMatch[1];
+                            $volunteerLocation = trim(preg_replace('/(?:\s*[·—–]\s*)?(?:19|20)\d{2}(?:[–—-](?:19|20)\d{2})?\s*$/u', '', $volunteerSubtitle));
+                        }
+                        $volunteerLocationName = '';
+                        $volunteerLocationDetail = '';
+
+                        if (str_contains($volunteerLocation, ',')) {
+                            [$volunteerLocationName, $volunteerLocationDetail] = array_map(
+                                'trim',
+                                explode(',', $volunteerLocation, 2)
+                            );
+                        } else {
+                            $volunteerLocationName = $volunteerLocation;
+                        }
+                    @endphp
                     <div class="col-md-6 col-lg-3">
                         <article class="compact-card volunteer-card">
-                            <i class="bi bi-people"></i>
-                            <span class="eyebrow">{{ $item->subtitle }}</span>
-                            <h3>{{ $item->title }}</h3>
-                            <p>{{ $item->description }}</p>
+                            @if($item->image)
+                                <div class="volunteer-cover">
+                                    <img src="{{ asset($item->image) }}" alt="{{ $item->title }}">
+                                </div>
+                            @else
+                                <div class="volunteer-cover volunteer-cover-placeholder">
+                                    <i class="bi bi-image"></i>
+                                </div>
+                            @endif
+                            @if($volunteerDate)
+                                <small class="volunteer-card-date">{{ $volunteerDate }}</small>
+                            @endif
+                            <div class="volunteer-card-topline">
+                                <h3>{{ $item->title }}</h3>
+                            </div>
+                            @if($volunteerLocationName)
+                                <span class="eyebrow volunteer-subtitle">{{ $volunteerLocationName }}</span>
+                            @endif
+                            @if($volunteerLocationDetail)
+                                <span class="eyebrow volunteer-location">{{ $volunteerLocationDetail }}</span>
+                            @endif
                         </article>
                     </div>
                 @empty
